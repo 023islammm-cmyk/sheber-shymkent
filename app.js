@@ -15,7 +15,7 @@ Object.assign(labels,{
   savedHere:'Осы құрылғыда сақталды|Сохранено на устройстве|Saved on this device',
   telTest:'Үлгі нөмір|Демо-номер|Sample number'
 })
-let lang=0, saved=new Set(), cat=-1, district=-1, query='', favourites=false, experienced=false, pos=0, limit=6, timer
+let lang=0, saved=new Set(), cat=-1, district=-1, query='', favourites=false, sortMode=-1, pos=0, limit=6, timer
 try{lang=Math.max(0,['kk','ru','en'].indexOf(localStorage.shebertongue));saved=new Set(JSON.parse(localStorage.shebersaved||'[]').filter(i=>ids.includes(i)))}catch{}
 const t=key=>(labels[key]||key).split('|')[lang]
 const person=i=>lang===2?latin[i]:names[i]
@@ -33,7 +33,7 @@ const aliases=['свет ток тоқ жарық электрика прово�
 const terms=ids.map(i=>normalize([names[i],latin[i],cats[i%10],trades[i%10],work[i],examples[i],areas[areaId(i)],issues[i%10],aliases[i%10]].join(' ')))
 function filtered(){
  const words=normalize(query).split(/\s+/)
- return ids.filter(i=>(cat<0||i%10===cat)&&(district<0||areaId(i)===district)&&(!favourites||saved.has(i))&&words.every(w=>terms[i].includes(w))).sort((a,b)=>experienced?yrs[b]-yrs[a]:a-b)
+ return ids.filter(i=>(cat<0||i%10===cat)&&(district<0||areaId(i)===district)&&(!favourites||saved.has(i))&&words.every(w=>terms[i].includes(w))).sort((a,b)=>sortMode===1?rating(b)-rating(a):sortMode===0?yrs[b]-yrs[a]:a-b)
 }
 function notify(text){
  clearTimeout(timer)
@@ -58,12 +58,12 @@ function draw(){
  <div class="chips">${[-1,0,1,3,4,2,6,5,7,8,9].map(i=>b('cat:'+i,i<0?t('all'):t(cats[i]),cat===i?'on':'')).join('')}</div>
  <div id="stage"></div>`
  tools();$('.chips').scrollLeft=offset
- $('#catalog').innerHTML=`<div class="heading"><h2></h2>${b('filters',ic('sort')+t('filters'),district!==-1||experienced?'active':'')}</div>
+ $('#catalog').innerHTML=`<div class="heading"><h2></h2>${b('filters',ic('sort')+t('filters'),district!==-1||sortMode!==-1?'active':'')}</div>
  <label class="search">${ic('search')}<input type="search" autocomplete="off" aria-label="${t('search')}" placeholder="${t('hint')}">${b('clear',ic('x'),'erase','clear')}</label><div id="tags"></div><div id="list"></div>`
  $('input').value=query
  $('input').oninput=e=>{query=e.target.value;pos=0;limit=6;update(true)}
  $('input').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}
- $('footer').innerHTML=`<div>${b('share',ic('share')+t('public'),'line')}${b('about',t('about'),'line')}</div><p>${t('note')} ${t('test')}</p><small>${t('sample')} · ${t('city')}, ${t('address')}</small>`
+ $('footer').innerHTML=`<div>${b('share',ic('share')+t('public'),'line')}${b('about',t('about'),'line')}</div><p>${t('note')} ${t('disclosure')} ${t('test')}</p><small>${t('sample')} · ${t('city')}, ${t('address')}</small>`
  update()
 }
 function stage(list){
@@ -74,8 +74,8 @@ function stage(list){
  <button class="portrait" data-a="profile:${i}" aria-label="${t('profile')} · ${person(i)}">${face(i)}</button>
  <div class="count">${String(pos+1).padStart(2,'0')} / ${list.length}</div>${b('about',t('demo'),'badge')}
  <div class="buttons">${b('share:'+i,ic('share'),'','share')}${heart(i)}</div>
- <div class="caption"><strong>${profession(i)} · ${exp(i)}</strong><h2>${person(i)} ${ic('go')}</h2><p>${t(work[i])}</p></div>
- ${list.length>1?'<div class="arrows">'+b('prev',ic('left'),'','prev')+b('next',ic('right'),'','next')+'</div>':''}</div>${contact(i)}`
+ <div class="caption"><strong>${profession(i)} · ${exp(i)}</strong><h2>${person(i)} ${ic('go')} ${star(i)}</h2><p>${t(work[i])}</p></div>
+ ${list.length>1?'<div class="arrows">'+b('prev',ic('left'),'','prev')+b('next',ic('right'),'','next')+'</div>':''}</div>${contact(i)}${b('profile:'+i,ic('grid')+t('portfolio')+' · '+t('tariffs')+' '+ic('right'),'quick')}`
  const el=$('.portrait')
  let origin
  el.ontouchstart=e=>{origin=e.touches[0]}
@@ -92,7 +92,7 @@ function advance(d){
  stage(list)
 }
 function card(i){
- return `<article><button class="bio" data-a="profile:${i}">${face(i)}<div><h3>${person(i)} ${ic('go')}</h3><strong>${profession(i)}</strong><small>${ic('clock')} ${exp(i)} · ${area(i)}</small></div></button>${heart(i)}<p>${t(work[i])}</p>${contact(i)}</article>`
+ return `<article><button class="bio" data-a="profile:${i}">${face(i)}<div><h3>${person(i)} ${ic('go')}</h3><strong>${profession(i)}</strong><small>${ic('clock')} ${exp(i)} · ${area(i)}</small></div></button>${heart(i)}<p>${t(work[i])}</p>${mini(i)}${contact(i)}</article>`
 }
 function update(keep=false){
  const list=filtered()
@@ -102,21 +102,19 @@ function update(keep=false){
  if(keep)window.scrollBy(0,$('.search').getBoundingClientRect().top-y)
  $('.heading h2').innerHTML=t(favourites?'saved':query?'matches':'pros')+' <small>'+list.length+'</small>'
  $('.erase').hidden=!query
- $('#tags').innerHTML=(cat>=0?b('cat:-1',t(cats[cat])+ic('x')):'')+(district>=0?b('area',areaText()+ic('x')):'')+(experienced?b('order',t('sort')+ic('x')):'')+(favourites?b('favs',t('saved')+ic('x')):'')
+ $('#tags').innerHTML=(cat>=0?b('cat:-1',t(cats[cat])+ic('x')):'')+(district>=0?b('area',areaText()+ic('x')):'')+(sortMode!==-1?b('order',t(sortMode===1?'rating':'sort')+ic('x')):'')+(favourites?b('favs',t('saved')+ic('x')):'')
  $('#list').innerHTML=list.length?'<div class="grid">'+list.slice(0,limit).map(card).join('')+'</div>'+(limit<list.length?b('more',t('more')+' '+ic('down'),'more'):''):`<div class="empty">${t(favourites&&!saved.size?'noneFav':'none')}<br>${b('reset',t('reset'),'line')}</div>`
 }
 const areaText=()=>t(areas[district])
-function popup(inner){
- dialog.innerHTML=b('close',ic('x'),'close','close')+inner
+function popup(inner,full=false){
+ dialog.classList.toggle("dossier",full)
+ dialog.innerHTML=full?inner:b('close',ic('x'),'close','close')+inner
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0
 }
 function filters(){
  const sel=(id,title,items,n)=>`<label>${t(title)}<select id="${id}">${items.map((s,i)=>`<option value="${i-1}" ${n===i-1?'selected':''}>${t(s)}</option>`).join('')}</select></label>`
- popup(`<h2>${t('filters')}</h2>${sel('district','district',['allAreas',...areas],district)}${sel('trade','service',['all',...cats],cat)}${sel('order','order',['defaultSort','exp'],experienced?0:-1)}${b('apply',t('apply'),'primary')}${b('reset',t('clear'),'line')}`)
-}
-function profile(i){
- popup(`<div class="profile">${face(i)}<span class="demo">${t('demo')}</span><h2>${person(i)}</h2><strong>${profession(i)} · ${exp(i)}</strong><p>${ic('pin')} ${t('city')}, ${area(i)}</p><p>${t(work[i])}</p><div class="example"><small>${t('project')}</small>${t(examples[i])}</div><p>${t('telTest')} · ${num(i)}</p>${contact(i)}<div class="row">${b('share:'+i,ic('share')+t('share'),'line')}${heart(i)}</div><small>${t('note')}</small></div>`)
+ popup(`<h2>${t('filters')}</h2>${sel('district','district',['allAreas',...areas],district)}${sel('trade','service',['all',...cats],cat)}${sel('order','order',['defaultSort','exp','best'],sortMode)}${b('apply',t('apply'),'primary')}${b('reset',t('clear'),'line')}`)
 }
 function contactBox(i,wa){
  popup(`<span class="demo">${t('demo')}</span><h2>${wa?'WhatsApp':t('phone')}</h2><b>${person(i)} · ${num(i)}</b>
@@ -147,23 +145,23 @@ document.addEventListener('click',e=>{
  case 'lang':lang=i;try{localStorage.shebertongue=['kk','ru','en'][lang]}catch{}draw();break
  case 'search':toCatalog();$('input').focus({preventScroll:true});break
  case 'clear':query='';$('input').value='';pos=0;limit=6;update(true);$('input').focus();break
- case 'reset':cat=district=-1;query='';favourites=experienced=false;dialog.close();refresh();$('.chips').scrollLeft=0;scrollTo(0,0);break
+ case 'reset':cat=district=-1;query='';favourites=false;sortMode=-1;dialog.close();refresh();$('.chips').scrollLeft=0;scrollTo(0,0);break
  case 'next':advance(1);break
  case 'prev':advance(-1);break
  case 'profile':profile(i);break
  case 'fav':
   saved.has(i)?saved.delete(i):saved.add(i)
   try{localStorage.shebersaved=JSON.stringify([...saved])}catch{}
-  if(dialog.open)profile(i)
+  if(dialog.open){const y=dialog.scrollTop;profile(i);dialog.scrollTop=y}
   tools();update();break
  case 'favs':favourites=!favourites;cat=district=-1;query='';refresh();scrollTo(0,0);break
  case 'filters':filters();break
  case 'apply':
-  district=Number($('#district').value);cat=Number($('#trade').value);experienced=$('#order').value==='0';dialog.close();refresh()
+  district=Number($('#district').value);cat=Number($('#trade').value);sortMode=Number($('#order').value);dialog.close();refresh()
   $('.chips .on').scrollIntoView({block:'nearest',inline:'center'});scrollTo(0,0);break
  case 'cat':cat=cat===i?-1:i;query='';refresh();$('.chips .on').scrollIntoView({block:'nearest',inline:'center'});scrollTo(0,0);break
  case 'area':district=-1;refresh();toCatalog();break
- case 'order':experienced=false;refresh();toCatalog();break
+ case 'order':sortMode=-1;refresh();toCatalog();break
  case 'more':limit+=6;update();break
  case 'close':dialog.close();break
  case 'tel':case 'wa':contactBox(i,action==='wa');break
@@ -181,6 +179,7 @@ document.addEventListener('keydown',e=>{
 })
 const initial=Number(new URL(location.href).searchParams.get('pro'))-1
 if(ids.includes(initial))pos=initial
+window.addEventListener('DOMContentLoaded',()=>{
 draw()
 if(ids.includes(initial)){profile(initial);history.replaceState(null,'',location.pathname)}
-
+})

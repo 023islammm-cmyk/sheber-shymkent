@@ -121,3 +121,67 @@ main{display:grid;grid-template-columns:minmax(0,39%) minmax(0,1fr);align-items:
 @media(min-width:940px) and (max-height:760px){#left{position:static}}
 @media(hover:hover){button:hover{filter:brightness(1.16)}article:hover,.chips button:hover{border-color:#9bb960}.line:hover{text-decoration:underline}}
 @media(prefers-reduced-motion:no-preference){.portrait .face,dialog[open]{animation:in .2s ease-out}@keyframes in{from{opacity:.65;transform:scale(1.015)}to{opacity:1;transform:none}}}
+.score{font-size:15px;letter-spacing:0;color:#fff;font-weight:600;white-space:nowrap}
+.score span,.review div span{color:#ffd169}
+.caption h2 .score{margin-left:auto;background:#121511b8;border:1px solid #ffffff32;padding:6px 9px;border-radius:26px;font-size:14px;align-self:center}
+.quick,.mini{width:100%;border-radius:14px;justify-content:flex-start}
+.quick{min-height:44px;margin-top:9px;color:#d6dccf;font-size:13px;padding:0 12px;background:var(--panel)}
+.quick svg{width:17px;color:var(--lime)}
+.quick svg:last-child{margin-left:auto}
+.mini{padding:11px 12px;background:#141614;text-align:left;justify-content:space-between;font-size:12px;font-weight:400;color:var(--muted);margin:auto 0 14px}
+.mini b{display:block;color:var(--white);font-size:14px;line-height:1.6;font-weight:600}
+.mini small{display:block;text-align:right;font-size:11px}
+article .actions{margin-top:0}
+.dossier{padding:0;outline:0;width:min(100%,500px);background:#181b18;max-height:94dvh}
+.profile{padding:0 18px}
+.phead,.idcard,.priceList div,.sectionTitle,.review>div,.ratingBox{display:flex;align-items:center}
+.phead,.pfoot{position:sticky;z-index:2;background:#181b18;margin:0 -18px;padding:7px 15px}
+.phead{top:0;border-bottom:1px solid var(--line)}
+.phead>span{margin-right:auto;font-size:17px;font-weight:650;padding-left:3px}
+.phead button,.viewer button{width:42px;min-height:42px}
+.phead button:last-child{background:#2d322c;margin-left:5px}
+.pfoot{border-top:1px solid var(--line);bottom:0;margin-top:15px;padding:10px 18px max(12px,env(safe-area-inset-bottom))}
+.pfoot .actions{margin:0}
+.pfoot .actions button{min-height:47px}
+.idcard{margin:16px 0 12px;gap:14px}
+.idcard .face{width:78px;margin:0}
+.idcard h2{font-size:26px;margin:0 0 3px;padding:0}
+.idcard strong{font-size:14px;font-weight:550}
+.idcard small{display:block;margin-top:4px}
+.idcard svg{height:14px;width:14px}
+.notice{font-size:12px;border-radius:11px;padding:9px 11px;color:#d7e7bc;background:#282f21}
+.sectionTitle,.priceList div,.review>div{justify-content:space-between;gap:10px}
+.sectionTitle{margin:15px 0 8px;min-height:38px;scroll-margin-top:68px}
+.sectionTitle h3,.profile>h3{font-size:19px;letter-spacing:-.025em}
+.jump{font-size:13px;color:var(--muted);gap:5px}
+.jump svg{width:15px}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.shot{border-radius:13px;position:relative;overflow:hidden}
+.shot img{width:100%;display:block;aspect-ratio:1}
+.shot svg{position:absolute;background:#10131099;bottom:6px;right:6px;width:24px;height:24px;padding:4px;border-radius:50%}
+.profile .example{background:none;padding:0;margin:9px 0 20px;font-size:13px;line-height:1.4}
+.priceList{margin:10px 0 7px;background:#232723;padding:1px 13px;border-radius:15px}
+.priceList div{padding:11px 0;font-size:13px}
+.priceList div+div{border-top:1px solid var(--line)}
+.priceList b{font-weight:550;text-align:right;white-space:nowrap;color:var(--lime)}
+.profile .demo{position:static;margin:0}
+.ratingBox{gap:7px;color:var(--muted);font-size:13px;margin:0 0 12px}
+.ratingBox .score{font-size:24px}
+.review{background:#222622;padding:13px 14px;border-radius:15px;margin-bottom:8px}
+.review b{font-size:14px;font-weight:600}
+.review div span{letter-spacing:1px}
+.review em{color:#565c54;font-style:normal}
+.review p{color:#d7dbd5;margin:6px 0 0;font-size:14px;line-height:1.38}
+.viewer{padding:8px 14px;margin:auto;inset:0;border-radius:22px;width:min(96%,570px);background:#101210}
+.viewer .row{margin:0 0 8px;font-size:14px}
+.viewer .row:last-child{margin:10px 0 4px;font-size:13px}
+.viewer button{background:#ffffff15}
+.viewer .zoom{border-radius:15px;width:100%;display:block;object-fit:contain;max-height:63dvh;touch-action:pan-y pinch-zoom}
+@media(max-width:370px){
+ .profile{padding:0 13px}.phead,.pfoot{margin-inline:-13px;padding-inline:12px}
+ .priceList div{font-size:12px}.priceList{padding-inline:9px}
+ .sectionTitle h3,.profile>h3{font-size:17px}.jump{font-size:12px}
+ .idcard .face{width:63px}.idcard strong{font-size:13px}
+ .caption h2{font-size:26px}.caption h2 .score{font-size:12px}
+}
+@media(min-width:940px) and (max-height:860px){#left{position:static}}
