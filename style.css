@@ -137,9 +137,17 @@ article .actions{margin-top:0}
 .phead,.idcard,.priceList div,.sectionTitle,.review>div,.ratingBox{display:flex;align-items:center}
 .phead,.pfoot{position:sticky;z-index:2;background:#181b18;margin:0 -18px;padding:7px 15px}
 .phead{top:0;border-bottom:1px solid var(--line)}
-.phead>span{margin-right:auto;font-size:17px;font-weight:650;padding-left:3px}
-.phead button,.viewer button{width:42px;min-height:42px}
-.phead button:last-child{background:#2d322c;margin-left:5px}
+.phead button,.viewer button{width:44px;min-height:44px}
+.phead .navBack,.phead .navHome{width:auto;padding:0 12px;white-space:nowrap;gap:6px;font-size:14px;font-weight:600}
+.phead .navBack{margin-right:auto;background:#2c302b;color:var(--white)}
+.phead .navHome{margin-left:6px;background:var(--lime);color:var(--bg)}
+.phead .navHome svg,.phead .navBack svg{width:18px}
+dialog:not(.dossier):not(.viewer){padding-top:0}
+dialog:not(.dossier):not(.viewer) .phead{margin:0 -22px 18px;padding-inline:18px;background:var(--panel)}
+#catalogNav{position:sticky;top:0;z-index:4}
+#catalogNav .phead{margin:0;padding:7px 0;background:var(--bg)}
+.wrap:has(#catalogNav:not([hidden])) #catalog{scroll-margin-top:68px}
+@media(min-width:940px){.wrap:has(#catalogNav:not([hidden])) #left{top:60px}}
 .pfoot{border-top:1px solid var(--line);bottom:0;margin-top:15px;padding:10px 18px max(12px,env(safe-area-inset-bottom))}
 .pfoot .actions{margin:0}
 .pfoot .actions button{min-height:47px}
@@ -172,13 +180,18 @@ article .actions{margin-top:0}
 .review div span{letter-spacing:1px}
 .review em{color:#565c54;font-style:normal}
 .review p{color:#d7dbd5;margin:6px 0 0;font-size:14px;line-height:1.38}
-.viewer{padding:8px 14px;margin:auto;inset:0;border-radius:22px;width:min(96%,570px);background:#101210}
+.viewer{padding:0 14px 8px;margin:auto;inset:0;border-radius:22px;width:min(96%,570px);background:#101210}
+.viewer .phead{margin:0 -14px;padding:8px 14px}
+.viewer .photoTitle{font-weight:600;font-size:15px;margin:12px 0}
 .viewer .row{margin:0 0 8px;font-size:14px}
 .viewer .row:last-child{margin:10px 0 4px;font-size:13px}
 .viewer button{background:#ffffff15}
 .viewer .zoom{border-radius:15px;width:100%;display:block;object-fit:contain;max-height:63dvh;touch-action:pan-y pinch-zoom}
 @media(max-width:370px){
  .profile{padding:0 13px}.phead,.pfoot{margin-inline:-13px;padding-inline:12px}
+ .phead .navBack,.phead .navHome{font-size:13px;padding:0 9px;gap:4px}
+ .phead .navHome{margin-left:2px}
+ .phead button{width:40px}
  .priceList div{font-size:12px}.priceList{padding-inline:9px}
  .sectionTitle h3,.profile>h3{font-size:17px}.jump{font-size:12px}
  .idcard .face{width:63px}.idcard strong{font-size:13px}

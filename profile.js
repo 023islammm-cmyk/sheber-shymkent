@@ -23,7 +23,7 @@ function review(i,j){
 function profile(i){
  const order=[0,1,2]
  popup(`<div class="profile">
- <div class="phead"><span>${t('profile')}</span>${b('share:'+i,ic('share'),'','share')}${heart(i)}${b('close',ic('x'),'','close')}</div>
+ ${navigationBar(b('share:'+i,ic('share'),'','share')+heart(i))}
  <div class="idcard">${face(i)}<div><h2>${person(i)}</h2><strong>${profession(i)} · ${exp(i)}</strong><small>${ic('pin')} ${t('city')} · ${area(i)}</small></div></div>
  <div class="notice">${t('disclosure')}</div>
  <div class="sectionTitle"><h3>${t('portfolio')}</h3>${b('jump',star(i)+' · '+t('reviewCount')+ic('down'),'jump')}</div>
@@ -47,14 +47,14 @@ let slide=0
 function openPhoto(j){
  const i=Number(dialog.dataset.id)
  slide=(j+3)%3
- viewer.innerHTML=`<div class="row"><b>${person(i)} · ${t('portfolio')}</b>${b('exitPic',ic('x'),'','close')}</div>
+ viewer.innerHTML=`${navigationBar()}<div class="photoTitle">${person(i)} · ${t('portfolio')}</div>
  <img class="zoom" alt="${t('photo')} ${slide+1} · ${t('art')}" src="${photoUrl(i,slide)}">
  <div class="row">${b('backPic',ic('left'),'','prev')}<span>${slide+1} / 3 · ${t('art')}</span>${b('nextPic',ic('right'),'','next')}</div>`
  if(!viewer.open)viewer.showModal()
 }
 viewer.addEventListener('click',e=>{
  const r=viewer.getBoundingClientRect()
- if(e.target===viewer&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))viewer.close()
+ if(e.target===viewer&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))stepBack()
 })
 let startTouch
 viewer.ontouchstart=e=>{startTouch=e.touches.length===1?e.touches[0].clientX:null}
@@ -69,8 +69,7 @@ viewer.onkeydown=e=>{
 }
 document.addEventListener('click',e=>{
  const a=e.target.closest('[data-a]')?.dataset.a||''
- if(a.startsWith('pic:'))openPhoto(Number(a.split(':')[1]))
- if(a==='exitPic')viewer.close()
+ if(a.startsWith('pic:'))visit('photo',Number(dialog.dataset.id),Number(a.split(':')[1]))
  if(a==='nextPic')openPhoto(slide+1)
  if(a==='backPic')openPhoto(slide-1)
  if(a==='jump')$('#opinions').scrollIntoView({block:'start',behavior:'smooth'})

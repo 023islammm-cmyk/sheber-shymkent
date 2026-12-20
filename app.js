@@ -61,10 +61,11 @@ function draw(){
  $('#catalog').innerHTML=`<div class="heading"><h2></h2>${b('filters',ic('sort')+t('filters'),district!==-1||sortMode!==-1?'active':'')}</div>
  <label class="search">${ic('search')}<input type="search" autocomplete="off" aria-label="${t('search')}" placeholder="${t('hint')}">${b('clear',ic('x'),'erase','clear')}</label><div id="tags"></div><div id="list"></div>`
  $('input').value=query
- $('input').oninput=e=>{query=e.target.value;pos=0;limit=6;update(true)}
+ $('input').oninput=e=>{enterResults();query=e.target.value;pos=0;limit=6;update(true)}
  $('input').onkeydown=e=>{if(e.key==='Enter')e.target.blur()}
  $('footer').innerHTML=`<div>${b('share',ic('share')+t('public'),'line')}${b('about',t('about'),'line')}</div><p>${t('note')} ${t('disclosure')} ${t('test')}</p><small>${t('sample')} · ${t('city')}, ${t('address')}</small>`
  update()
+ catalogNavBar()
 }
 function stage(list){
  const slot=$('#stage')
@@ -108,7 +109,7 @@ function update(keep=false){
 const areaText=()=>t(areas[district])
 function popup(inner,full=false){
  dialog.classList.toggle("dossier",full)
- dialog.innerHTML=full?inner:b('close',ic('x'),'close','close')+inner
+ dialog.innerHTML=full?inner:navigationBar()+inner
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0
 }
@@ -119,7 +120,7 @@ function filters(){
 function contactBox(i,wa){
  popup(`<span class="demo">${t('demo')}</span><h2>${wa?'WhatsApp':t('phone')}</h2><b>${person(i)} · ${num(i)}</b>
  ${wa?`<label>${t('message')}<textarea rows="5" maxlength="1200">${t('hello')}, ${person(i)}! ${t(work[i])}. ${t('request')}</textarea></label>${b('copy',t('copy'),'primary')}`:''}
- <p>${t('test')}</p>${b('profile:'+i,t('profile')+ic('right'),'line')}`)
+ <p>${t('test')}</p>${b('contactProfile:'+i,t('profile')+ic('right'),'line')}`)
 }
 async function copy(text){
  try{await navigator.clipboard.writeText(text)}catch{
@@ -143,43 +144,38 @@ document.addEventListener('click',e=>{
  const [action,value]=button.dataset.a.split(':'),i=Number(value)
  switch(action){
  case 'lang':lang=i;try{localStorage.shebertongue=['kk','ru','en'][lang]}catch{}draw();break
- case 'search':toCatalog();$('input').focus({preventScroll:true});break
+ case 'search':enterResults();toCatalog();$('input').focus({preventScroll:true});break
  case 'clear':query='';$('input').value='';pos=0;limit=6;update(true);$('input').focus();break
- case 'reset':cat=district=-1;query='';favourites=false;sortMode=-1;dialog.close();refresh();$('.chips').scrollLeft=0;scrollTo(0,0);break
+ case 'reset':goHome();break
+ case 'back':stepBack();break
  case 'next':advance(1);break
  case 'prev':advance(-1);break
- case 'profile':profile(i);break
+ case 'profile':visit('profile',i);break
+ case 'contactProfile':if(currentPage.fromProfile)stepBack();else visit('profile',i,0,true);break
  case 'fav':
   saved.has(i)?saved.delete(i):saved.add(i)
   try{localStorage.shebersaved=JSON.stringify([...saved])}catch{}
   if(dialog.open){const y=dialog.scrollTop;profile(i);dialog.scrollTop=y}
   tools();update();break
- case 'favs':favourites=!favourites;cat=district=-1;query='';refresh();scrollTo(0,0);break
- case 'filters':filters();break
+ case 'favs':enterResults();favourites=!favourites;cat=district=-1;query='';refresh();scrollTo(0,0);break
+ case 'filters':visit('filters');break
  case 'apply':
-  district=Number($('#district').value);cat=Number($('#trade').value);sortMode=Number($('#order').value);dialog.close();refresh()
+  district=Number($('#district').value);cat=Number($('#trade').value);sortMode=Number($('#order').value);dialog.close();enterResults(true);refresh()
   $('.chips .on').scrollIntoView({block:'nearest',inline:'center'});scrollTo(0,0);break
- case 'cat':cat=cat===i?-1:i;query='';refresh();$('.chips .on').scrollIntoView({block:'nearest',inline:'center'});scrollTo(0,0);break
+ case 'cat':enterResults();cat=cat===i?-1:i;query='';refresh();$('.chips .on').scrollIntoView({block:'nearest',inline:'center'});scrollTo(0,0);break
  case 'area':district=-1;refresh();toCatalog();break
  case 'order':sortMode=-1;refresh();toCatalog();break
  case 'more':limit+=6;update();break
- case 'close':dialog.close();break
- case 'tel':case 'wa':contactBox(i,action==='wa');break
+ case 'tel':case 'wa':visit(action,i);break
  case 'copy':copy($('textarea').value);break
  case 'share':share(i);break
- case 'about':popup('<h2>'+t('about')+'</h2><p>'+t('try')+'</p><p>'+t('note')+'</p><p>'+t('test')+'</p>'+b('share',ic('share')+t('public'),'primary'));break
+ case 'about':visit('about');break
  }
 })
 dialog.addEventListener('click',e=>{
  const r=dialog.getBoundingClientRect()
- if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close()
+ if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))stepBack()
 })
 document.addEventListener('keydown',e=>{
  if(!dialog.open&&document.activeElement.tagName!=='INPUT'&&['ArrowLeft','ArrowRight'].includes(e.key))advance(e.key==='ArrowLeft'?-1:1)
-})
-const initial=Number(new URL(location.href).searchParams.get('pro'))-1
-if(ids.includes(initial))pos=initial
-window.addEventListener('DOMContentLoaded',()=>{
-draw()
-if(ids.includes(initial)){profile(initial);history.replaceState(null,'',location.pathname)}
 })
